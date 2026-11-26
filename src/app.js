@@ -85,9 +85,10 @@ function createApp({ config, db, queue }) {
     if (files.length === 0) throw new HttpError(400, 'Please choose at least one photo.');
 
     let visitor = null;
+    let code = null;
     const rawCode = typeof req.body.visitorCode === 'string' ? req.body.visitorCode.trim() : '';
     if (rawCode) {
-      const code = normalizeCode(rawCode);
+      code = normalizeCode(rawCode);
       visitor = code && db.findVisitorByCodeHash(hashCode(code));
       if (!visitor) {
         throw new HttpError(
@@ -121,14 +122,13 @@ function createApp({ config, db, queue }) {
       ? db.photoIdsForVisitor(visitor.id).slice(0, config.maxPreviousPhotos)
       : [];
 
-    let newCode = null;
     try {
       db.transaction(() => {
         if (returning) {
           db.renameVisitor(visitor.id, name);
         } else {
-          newCode = generateCode();
-          visitor = db.createVisitor(hashCode(newCode), name);
+          code = generateCode();
+          visitor = db.createVisitor(hashCode(code), name);
         }
         db.addPhotos(visitor.id, saved, new Date().toISOString());
       });
@@ -146,7 +146,7 @@ function createApp({ config, db, queue }) {
 
     res.status(201).json({
       returning,
-      visitorCode: newCode, // only sent once, to a new visitor
+      visitorCode: code, // normalized; shown prominently to new visitors so they can keep it
       newPhotos: saved.length,
       previousPhotos: previousPhotoIds.length,
       startsInSeconds: Math.ceil(waitMs / 1000),

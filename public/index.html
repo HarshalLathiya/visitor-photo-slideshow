@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Share your photos</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="upload-page">
+  <main>
+    <h1>Share your photos on the big screen</h1>
+    <p class="lead">Your photos will play on the display as soon as the upload finishes.</p>
+
+    <div id="welcome-back" class="notice" hidden>
+      <p>Welcome back, <strong id="welcome-name"></strong>! Your earlier photos will play again too.</p>
+      <p class="small">Visitor code <code id="welcome-code"></code> &middot; <button type="button" id="not-me" class="link">Not you?</button></p>
+    </div>
+
+    <form id="upload-form" novalidate>
+      <label for="name">Your name</label>
+      <input id="name" name="name" type="text" maxlength="50" autocomplete="given-name" required>
+      <p class="small">Only your first name is shown on screen.</p>
+
+      <details id="code-box">
+        <summary>Visited before on another device? Enter your visitor code</summary>
+        <input id="visitorCode" name="visitorCode" type="text" placeholder="e.g. K7QX-2M9P" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </details>
+
+      <label for="photos">Photos</label>
+      <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+      <p class="small" id="limits">JPEG, PNG or WebP.</p>
+
+      <label class="consent">
+        <input id="consent" name="consent" type="checkbox" value="yes" required>
+        <span>I agree that these photos may be shown on the public display at this venue, now and when I visit again, and everyone in them has agreed to this. I can delete them at any time with my visitor code.</span>
+      </label>
+
+      <button id="submit" type="submit">Upload</button>
+      <progress id="progress" max="100" value="0" hidden></progress>
+      <p id="error" class="error" role="alert" hidden></p>
+    </form>
+
+    <div id="result" class="notice success" hidden role="status">
+      <p id="result-text"></p>
+      <div id="new-code" hidden>
+        <p>Your visitor code is</p>
+        <p class="big-code" id="new-code-value"></p>
+        <p class="small">This device will remember it. Write it down if you might come back on a different device, so your photos can play again.</p>
+      </div>
+      <button type="button" id="again">Upload more photos</button>
+    </div>
+
+    <details class="forget">
+      <summary>Remove my photos</summary>
+      <p class="small">Deletes your name and every photo you have uploaded. This cannot be undone.</p>
+      <input id="forget-code" type="text" placeholder="Your visitor code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button type="button" id="forget" class="danger">Delete my photos</button>
+      <p id="forget-msg" class="small" role="status"></p>
+    </details>
+  </main>
+  <script src="/upload.js"></script>
+</body>
+</html>
