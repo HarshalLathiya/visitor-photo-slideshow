@@ -67,15 +67,23 @@ function createApp({ config, db, queue }) {
   }).array('photos', config.maxFilesPerUpload);
 
   app.post('/api/uploads', (req, res, next) => {
-    receiveFiles(req, res, (err) => {
+    receiveFiles(req, res, async (err) => {
       if (err) return next(err);
-      handleUpload(req, res).catch(next).finally(() => {
-        for (const f of req.files || []) removeQuietly(f.path);
-      });
+      let body;
+      let error;
+      try {
+        body = await handleUpload(req);
+      } catch (e) {
+        error = e;
+      }
+      // Remove temporary files before responding, so none outlive the request.
+      await Promise.all((req.files || []).map((f) => removeQuietly(f.path)));
+      if (error) return next(error);
+      res.status(201).json(body);
     });
   });
 
-  async function handleUpload(req, res) {
+  async function handleUpload(req) {
     const files = req.files || [];
     const name = cleanName(req.body.name);
     if (!name) throw new HttpError(400, 'Please enter your name (1 to 50 characters).');
@@ -144,13 +152,13 @@ function createApp({ config, db, queue }) {
       previousPhotoIds,
     });
 
-    res.status(201).json({
+    return {
       returning,
       visitorCode: code, // normalized; shown prominently to new visitors so they can keep it
       newPhotos: saved.length,
       previousPhotos: previousPhotoIds.length,
       startsInSeconds: Math.ceil(waitMs / 1000),
-    });
+    };
   }
 
   // ---- Withdrawing consent -------------------------------------------------
@@ -201,7 +209,8 @@ function createApp({ config, db, queue }) {
     send(queue.current);
     queue.on('slide', send);
     const ping = setInterval(() => res.write(': ping\n\n'), 25_000);
-    req.on('close', () => {
+    // The display disconnected: stop sending to it.
+    res.on('close', () => {
       clearInterval(ping);
       queue.off('slide', send);
     });
