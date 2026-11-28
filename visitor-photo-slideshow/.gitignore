@@ -1,8 +1,0 @@
-node_modules/
-.env
-*.log
-dist/
-build/
-.vite/
-server/uploads/*
-!server/uploads/.gitkeep

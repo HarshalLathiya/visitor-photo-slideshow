@@ -1,4 +1,8 @@
 node_modules/
-data/
 .env
 *.log
+dist/
+build/
+.vite/
+server/uploads/*
+!server/uploads/.gitkeep

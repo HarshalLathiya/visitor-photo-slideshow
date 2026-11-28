@@ -1,9 +1,0 @@
-node_modules/
-.env
-*.log
-dist/
-build/
-.vite/
-npm-debug.log*
-Dockerfile
-.dockerignore
